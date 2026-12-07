@@ -181,6 +181,7 @@ body.cls .ctrl{width:56px;height:56px}body.cls .ctrl.main{width:76px;height:76px
      </div>
      <div class="row" id="speeds"></div>
      <div class="row" id="pitches"></div>
+     <div class="row" id="voices"></div>
      <div class="row">
       <label class="sw"><input type="checkbox" id="swTr" checked>Tarjima</label>
       <button class="mini" id="bWords" type="button">So‘zlar</button>
@@ -388,7 +389,7 @@ const ST=[
 ["The whole crowd began to laugh, yet the emperor walked on, pretending nothing had happened.","Butun olomon kula boshladi, ammo imperator hech narsa bo'lmagandek yurishda davom etdi."]]}
 ];
 const STORIES=ST.map(s=>({id:s.id,title:s.title,level:s.level,src:'Hikoya',vocab:s.v.map(x=>({w:x[0],tr:x[1]})),cues:s.c.map(x=>({text:x[0],tr:x[1]}))}));
-const S={lessons:[...STORIES,...ls.get('jsh_lessons',[])],cur:null,idx:0,playing:false,rate:.75,pitch:1.25,loop:false,pauseAfter:false,tok:0,rec:{},heard:'',partial:'',listening:false,view:'practice'};
+const S={lessons:[...STORIES,...ls.get('jsh_lessons',[])],cur:null,idx:0,playing:false,rate:.85,pitch:1,loop:false,pauseAfter:false,tok:0,rec:{},heard:'',partial:'',listening:false,view:'practice'};
 let tts=null,dict=null;
 const el=$('#mediaEl');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -397,7 +398,14 @@ const n=()=>S.cur.cues.length,hasMedia=()=>!!(S.cur&&S.cur.url);
 function toSec(s){s=s.trim().replace(',','.');const p=s.split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}
 function parseSubs(txt){const out=[];txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/).forEach(b=>{const L=b.split('\n').filter(x=>x.trim());const k=L.findIndex(l=>l.includes('-->'));if(k<0)return;const m=L[k].split('-->');out.push({start:toSec(m[0]),end:toSec(m[1].trim().split(/\s/)[0]),text:L.slice(k+1).join(' ').replace(/<[^>]+>/g,'').trim()})});return out.filter(c=>c.text)}
 /* ---- ovoz (TTS) ---- */
-function pickVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))}catch(e){}}
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}}
+function scoreV(v){const n=v.name;let s=0;if(/natural|neural|online/i.test(n))s+=10;if(/google/i.test(n))s+=6;if(/aria|jenny|guy|samantha|ava|allison|serena|daniel|libby|sonia/i.test(n))s+=5;if(/en[-_]US/i.test(v.lang))s+=2;if(/espeak|compact/i.test(n))s-=8;return s}
+function pickVoice(){const L=enVoices();const saved=ls.get('jsh_voice','');const m=L.find(v=>v.name===saved);if(m)return m;return L.slice().sort((a,b)=>scoreV(b)-scoreV(a))[0]}
+function voiceUI(){const b=$('#voices');if(!b)return;const L=enVoices();b.innerHTML='';if(!L.length){b.hidden=true;return}b.hidden=false;
+ const l=document.createElement('span');l.className='tag';l.textContent='Ovoz';const s=document.createElement('select');s.setAttribute('aria-label','Ovoz tanlash');s.style.width='auto';s.style.maxWidth='60vw';
+ const cur=pickVoice();L.slice().sort((a,b)=>scoreV(b)-scoreV(a)).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name.replace(/Microsoft |Google /,'')+' ('+v.lang+')';if(cur&&cur.name===v.name)o.selected=true;s.append(o)});
+ s.onchange=()=>{ls.set('jsh_voice',s.value);speakText('Hello! This is my voice.')};b.append(l,s)}
+try{speechSynthesis.onvoiceschanged=voiceUI}catch(e){}
 function speakText(text,cb){const tk=++S.tok;const done=()=>{if(tk===S.tok&&cb)cb()};
  let hasSS=false;try{hasSS=!!(window.speechSynthesis&&speechSynthesis.getVoices().length)}catch(e){}
  if(hasSS){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=S.rate;u.pitch=S.pitch;const v=pickVoice();if(v)u.voice=v;u.onend=done;u.onerror=()=>{};speechSynthesis.speak(u);return}catch(e){}}
@@ -424,7 +432,7 @@ const IC={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v1
 function ui(){$('#icPlay').innerHTML=S.playing?IC.pause:IC.play;$('#bLoop').classList.toggle('on',S.loop);$('#mediaBox').classList.toggle('playing',S.playing);
  $('#bDict').textContent=S.listening?'Tinglayapman... (to‘xtatish)':'Gapirib tekshirish';$('#bDict').classList.toggle('rec',S.listening);$('#bDict').hidden=!dict;
  const has=!!(S.cur&&S.rec[S.cur.id+':'+S.idx]);$('#bMine').hidden=!has;$('#bCmp').hidden=!has}
-function pitchUI(){const b=$('#pitches');b.innerHTML='';const l=document.createElement('span');l.className='tag';l.textContent='Ovoz balandligi';b.append(l);[[1,'Oddiy'],[1.25,'Baland'],[1.5,'Juda baland']].forEach(([v,t])=>{const c=document.createElement('button');c.className='chip'+(S.pitch===v?' on':'');c.textContent=t;c.onclick=()=>{S.pitch=v;pitchUI();if(S.playing&&!hasMedia())playTTS(S.idx)};b.append(c)})}
+function pitchUI(){const b=$('#pitches');b.innerHTML='';const l=document.createElement('span');l.className='tag';l.textContent='Ovoz balandligi';b.append(l);[[.9,'Past'],[1,'Oddiy'],[1.15,'Biroz baland']].forEach(([v,t])=>{const c=document.createElement('button');c.className='chip'+(S.pitch===v?' on':'');c.textContent=t;c.onclick=()=>{S.pitch=v;pitchUI();if(S.playing&&!hasMedia())playTTS(S.idx)};b.append(c)})}
 function speedsUI(){const b=$('#speeds');b.innerHTML='';[.5,.75,1,1.25,1.5].forEach(r=>{const c=document.createElement('button');c.className='chip'+(S.rate===r?' on':'');c.textContent=r+'x';c.onclick=()=>setRate(r);b.appendChild(c)})}
 function renderList(){const L=$('#list');L.innerHTML='';L.classList.toggle('hide-tr',!$('#swTr').checked);
  S.cur.cues.forEach((c,i)=>{const d=document.createElement('div');d.className='item';d.dataset.i=i;
@@ -517,7 +525,7 @@ function wireDict(){if(!dict)return;dict.onPartial(({text})=>{S.partial=text;hea
 (async()=>{try{if(window.claude&&claude.use){tts=await claude.use('tts');dict=await claude.use('dictation')}}catch(e){}
  if(!dict)dict=makeSR();wireDict()})();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-speedsUI();pitchUI();openLesson(STORIES[0].id);
+speedsUI();pitchUI();voiceUI();openLesson(STORIES[0].id);
 })();
 </script>
 </body>
