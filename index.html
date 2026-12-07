@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JOHN'S Shadowing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E6E8C">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Reja: okean ko'ki + oltin; sinfda proyektorga mos katta matn; telefonda pastki dock, noutbukda ikki ustun */
+:root{--bg:#EEF4F8;--surface:#FFFFFF;--ink:#0B2540;--muted:#5B7087;--line:#D5E2EC;--brand:#0E6E8C;--brand-ink:#FFFFFF;--accent:#F5A524;--active:#E6F7FB;--ok:#168A5B;--bad:#C8344A;--shadow:0 6px 24px rgba(11,37,64,.10);--disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Onest',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071727;--surface:#0E2438;--ink:#E8F1F8;--muted:#8FA8BD;--line:#1E3A52;--brand:#38B6D8;--brand-ink:#04202E;--active:#0F3248;--ok:#4BD39A;--bad:#FF7A8E;--shadow:0 6px 24px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#071727;--surface:#0E2438;--ink:#E8F1F8;--muted:#8FA8BD;--line:#1E3A52;--brand:#38B6D8;--brand-ink:#04202E;--active:#0F3248;--ok:#4BD39A;--bad:#FF7A8E;--shadow:0 6px 24px rgba(0,0,0,.4);color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.logo{font:800 22px var(--disp);letter-spacing:.2px;color:var(--brand)}
+.sub{font-size:13px;color:var(--muted)}
+.tabs{display:none;gap:4px}
+.tabs button,.bottom button{padding:8px 14px;border-radius:999px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--active);color:var(--brand)}
+.tools{display:flex;gap:8px}
+.btn{white-space:nowrap;padding:9px 14px;border-radius:12px;background:var(--brand);color:var(--brand-ink);font-weight:600}
+.btn.ghost{background:var(--active);color:var(--brand)}
+main{flex:1;min-height:0;position:relative}
+.view{display:none;height:100%}
+.view.on{display:block}
+/* mashq */
+.practice.on{display:flex;flex-direction:column}
+.stage{display:contents}
+.media{order:1;flex:none;margin:12px 16px 0;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#0B3B63,#0E6E8C);color:#fff;display:flex;flex-direction:column;min-height:0}
+video{display:none;width:100%;aspect-ratio:16/9;background:#000;max-height:34vh}
+.media.hasVideo video{display:block}
+.visual{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.vtop{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.9}
+.lvl{background:var(--accent);color:#2A1B00;font-weight:800;border-radius:8px;padding:2px 8px;font-size:12px}
+.cnt{margin-left:auto;font-variant-numeric:tabular-nums}
+.big{margin:2px 0 0;font:800 clamp(20px,5.4vw,30px)/1.2 var(--disp);text-wrap:balance}
+.bigTr{margin:0;font-size:14px;opacity:.85}
+.bars{display:flex;gap:3px;align-items:flex-end;height:16px}
+.bars i{width:4px;background:var(--accent);border-radius:2px;height:5px}
+.playing .bars i{animation:eq .8s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}
+@keyframes eq{50%{height:16px}}
+.list{order:2;flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:12px 12px;border-radius:14px;background:var(--surface);border:2px solid transparent;box-shadow:0 1px 0 var(--line);cursor:pointer}
+.item.active{background:var(--active);border-color:var(--brand);box-shadow:var(--shadow)}
+.item .n{font:800 15px var(--disp);color:var(--muted);padding-top:2px}
+.item.active .n{color:var(--brand)}
+.item .t{font-size:17px;line-height:1.5}
+.item .tr{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.hide-tr .tr{display:none}
+.w{border-radius:5px;padding:0 1px}
+.w:hover{background:rgba(245,165,36,.35)}
+.item .go{align-self:start;width:34px;height:34px;border-radius:50%;background:var(--active);color:var(--brand);display:grid;place-items:center}
+.dock{order:3;flex:none;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.ctrl{width:46px;height:46px;border-radius:50%;background:var(--active);color:var(--brand);display:grid;place-items:center}
+.ctrl.main{width:62px;height:62px;background:var(--brand);color:var(--brand-ink)}
+.ctrl.on{background:var(--accent);color:#2A1B00}
+.ctrl small{display:block;font-size:10px;margin-top:-2px}
+svg{width:22px;height:22px;fill:currentColor;display:block}
+.main svg{width:28px;height:28px}
+.chip{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--muted)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sw{flex-direction:row;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);padding:4px 6px}
+.sw input{width:18px;height:18px;accent-color:var(--brand)}
+.say{display:flex;flex-direction:column;gap:6px;border:1.5px dashed var(--line);border-radius:14px;padding:8px 10px}
+.say .row{justify-content:flex-start}
+.heard{font-size:15px;display:flex;flex-wrap:wrap;gap:4px 6px;min-height:22px}
+.heard .ok{color:var(--ok);font-weight:600}.heard .no{color:var(--bad);text-decoration:underline wavy}
+.score{font:800 18px var(--disp);color:var(--brand)}
+.mini{padding:7px 12px;border-radius:10px;background:var(--active);color:var(--brand);font-weight:600;font-size:14px}
+.mini.rec{background:var(--bad);color:#fff}
+.bottom{display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.bottom button{flex:1;border-radius:12px}.bottom button.on{color:var(--brand);background:var(--active)}
+/* boshqa ko'rinishlar */
+.page{padding:16px;overflow:auto;height:100%;display:flex;flex-direction:column;gap:12px}
+.page h2{margin:0;font:800 24px var(--disp)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--surface);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 var(--line)}
+.card h3{margin:0;font:800 19px var(--disp)}
+.tag{font-size:12px;color:var(--muted)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--surface);border-radius:16px;padding:12px}
+.stat b{display:block;font:800 28px var(--disp);color:var(--brand);font-variant-numeric:tabular-nums}
+.vrow{background:var(--surface);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.vrow div{flex:1;min-width:0}.vrow small{display:block;color:var(--muted)}
+dialog{border:0;border-radius:20px;padding:18px;width:min(520px,92vw);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(3,16,31,.55)}
+dialog form{display:flex;flex-direction:column;gap:10px}
+label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:4px}
+input[type=text],select,textarea{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.show{opacity:1}
+/* noutbuk */
+@media (min-width:900px){
+ .tabs{display:flex}.bottom{display:none}
+ .practice.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;padding:16px}
+ .stage{display:flex;flex-direction:column;gap:12px;min-height:0}
+ .media{order:0;margin:0;flex:1;min-height:0}
+ .media.hasVideo video{max-height:48vh}
+ .visual{flex:1;justify-content:center;padding:28px}
+ .big{font-size:clamp(28px,3.2vw,46px)}.bigTr{font-size:18px}
+ .dock{order:0;border:0;border-radius:20px;box-shadow:var(--shadow)}
+ .list{order:0;padding:0 4px 0 0}
+ .item .t{font-size:19px}
+}
+@media (max-width:480px){.top{gap:6px;padding:10px 10px}.sub{display:none}.btn{padding:8px 10px;font-size:14px}}
+/* ro'yxat yashirin: asosiy yozuv katta */
+body:not(.showlist) .list{display:none}
+body:not(.showlist) .media{flex:1;margin:0;border-radius:0}
+body:not(.showlist) .visual{flex:1;justify-content:center;padding:24px 20px}
+body:not(.showlist) .big{font-size:clamp(28px,7vw,48px)}
+body:not(.showlist) .bigTr{font-size:clamp(16px,4vw,22px)}
+@media (min-width:900px){
+ body:not(.showlist) .practice.on{grid-template-columns:minmax(0,1fr);padding:0;gap:0;max-width:none;width:100%}
+ body:not(.showlist) .stage{gap:0;height:100%}
+ body:not(.showlist) .media{border-radius:0}
+ body:not(.showlist) .dock{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+ body:not(.showlist) .visual{padding:clamp(24px,5vw,80px)}
+ body:not(.showlist) .big{font-size:clamp(48px,6.2vw,120px)}
+ body:not(.showlist) .bigTr{font-size:clamp(22px,2.6vw,42px)}
+ body:not(.showlist) .visual{padding:40px 48px}
+}
+.intro{position:absolute;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:clamp(16px,4vw,48px);display:none}
+.intro.on{display:block}
+.intro .in{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.intro h2{margin:0;font:800 clamp(26px,5vw,44px)/1.1 var(--disp)}
+.intro .hd{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}
+.wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.wcard{background:var(--surface);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 0 var(--line)}
+.wcard div{flex:1;min-width:0}
+.wcard b{display:block;font:800 clamp(22px,3vw,32px)/1.1 var(--disp);color:var(--brand)}
+.wcard span{font-size:clamp(16px,2vw,22px);color:var(--ink)}
+.wcard .go{width:42px;height:42px;border-radius:50%;background:var(--active);color:var(--brand);display:grid;place-items:center;flex:none}
+.startbtn{align-self:flex-start;padding:14px 26px;border-radius:14px;background:var(--brand);color:var(--brand-ink);font:800 20px var(--disp)}
+/* sinf rejimi */
+body.cls .tabs,body.cls .bottom,body.cls .sub{display:none}
+body.cls .item .t{font-size:clamp(20px,2.2vw,30px)}body.cls .item .tr{font-size:clamp(15px,1.6vw,22px)}
+body.cls:not(.showlist) .big{font-size:clamp(44px,6.5vw,110px)}body.cls .big{font-size:clamp(30px,4.2vw,64px)}body.cls .bigTr{font-size:clamp(16px,2vw,28px)}
+body.cls .ctrl{width:56px;height:56px}body.cls .ctrl.main{width:76px;height:76px}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <div class="brand"><span class="logo">JOHN'S</span><span class="sub">Shadowing</span></div>
+  <nav class="tabs" id="tabs"><button data-view="practice" class="on">Mashq</button><button data-view="lessons">Darslar</button><button data-view="vocab">Lug‘at</button></nav>
+  <div class="tools"><button class="btn ghost" id="btnClass" title="Sinf rejimi: to‘liq ekran (F)">To‘liq ekran</button><button class="btn" id="btnNew">+ Dars</button></div>
+ </header>
+ <main>
+  <section class="view practice on" id="v-practice">
+   <div class="stage">
+    <div class="media" id="mediaBox">
+     <video id="mediaEl" playsinline></video>
+     <div class="visual">
+      <div class="vtop"><span class="lvl" id="lvl">A2</span><span id="ltitle"></span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="cnt" id="cnt"></span></div>
+      <p class="big" id="bigText"></p><p class="bigTr" id="bigTr"></p>
+     </div>
+    </div>
+    <div class="dock">
+     <div class="row">
+      <button class="ctrl" id="bReplay" aria-label="Qayta (R)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button>
+      <button class="ctrl" id="bPrev" aria-label="Oldingi (←)"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg></button>
+      <button class="ctrl main" id="bPlay" aria-label="Boshlash / to‘xtatish (Space)"><svg viewBox="0 0 24 24" id="icPlay"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="ctrl" id="bNext" aria-label="Keyingi (→)"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <button class="ctrl" id="bLoop" aria-label="Gapni takrorlash (L)"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+     </div>
+     <div class="row" id="speeds"></div>
+     <div class="row" id="pitches"></div>
+     <div class="row">
+      <label class="sw"><input type="checkbox" id="swTr" checked>Tarjima</label>
+      <button class="mini" id="bWords" type="button">So‘zlar</button>
+      <label class="sw"><input type="checkbox" id="swList">Gaplar ro‘yxati</label>
+      <label class="sw"><input type="checkbox" id="swPause">Har gapdan keyin to‘xtash</label>
+     </div>
+     <div class="say" id="say">
+      <div class="row">
+       <button class="mini" id="bDict">Gapirib tekshirish</button>
+       <label class="mini" id="lblRec" style="cursor:pointer">Ovoz yozish<input type="file" id="fRec" accept="audio/*" capture="user" hidden></label>
+       <button class="mini" id="bMine" hidden>Ovozimni eshitish</button>
+       <button class="mini" id="bCmp" hidden>Solishtirish</button>
+       <span class="score" id="score"></span>
+      </div>
+      <div class="heard" id="heard" aria-live="polite"></div>
+     </div>
+    </div>
+   </div>
+   <aside class="list" id="list"></aside>
+  </section>
+  <div class="intro" id="intro"></div>
+  <section class="view" id="v-lessons"><div class="page"><h2>Darslar</h2><div class="cards" id="cards"></div></div></section>
+  <section class="view" id="v-vocab"><div class="page"><h2>Lug‘at va natijalar</h2><div class="stats" id="stats"></div><div id="vlist" style="display:flex;flex-direction:column;gap:8px"></div></div></section>
+ </main>
+ <nav class="bottom" id="bnav"><button data-view="practice" class="on">Mashq</button><button data-view="lessons">Darslar</button><button data-view="vocab">Lug‘at</button></nav>
+</div>
+<dialog id="dlg"><form method="dialog" id="fNew">
+ <h2 style="margin:0;font:800 22px var(--disp)">Yangi dars</h2>
+ <label for="nTitle">Dars nomi<input type="text" id="nTitle" placeholder="Masalan: At the airport"></label>
+ <label for="nLevel">Daraja<select id="nLevel"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select></label>
+ <label for="nMedia">Audio yoki video (ixtiyoriy)<input type="file" id="nMedia" accept="audio/*,video/*"></label>
+ <label for="nSubs">Subtitr fayli: .srt yoki .vtt<span class="hint">Media bilan birga vaqtlar uchun kerak. Faylsiz bo‘lsa, matn ovozli o‘qituvchi bilan o‘qiladi.</span><input type="file" id="nSubs" accept=".srt,.vtt,.txt"></label>
+ <label for="nText">Matn: har qator bitta gap<textarea id="nText" placeholder="I wake up at six.&#10;Then I drink water."></textarea></label>
+ <label for="nTr">Tarjima: har qator mos gapga<textarea id="nTr" placeholder="Men oltida uyg‘onaman.&#10;Keyin suv ichaman."></textarea></label>
+ <div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" id="nCancel">Bekor</button><button class="btn" type="submit">Saqlash</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEMO=[
+ {id:'d1',title:'Morning Routine',level:'A2',src:'Namuna',cues:[
+  ["I wake up at six o'clock every morning.","Men har kuni ertalab soat oltida uyg‘onaman."],
+  ["First, I drink a glass of water.","Avval bir stakan suv ichaman."],
+  ["Then I brush my teeth and take a shower.","Keyin tishlarimni yuvaman va dush qabul qilaman."],
+  ["After that, I have breakfast with my family.","Shundan keyin oilam bilan nonushta qilaman."],
+  ["I usually eat eggs, bread, and tea.","Odatda tuxum, non va choy iste’mol qilaman."],
+  ["At eight, I leave home and go to work.","Soat sakkizda uydan chiqib ishga boraman."]]},
+ {id:'d2',title:'Learning English',level:'B1',src:'Namuna',cues:[
+  ["Learning a language is like building a house.","Til o‘rganish uy qurishga o‘xshaydi."],
+  ["You need to lay one brick every single day.","Har kuni bittadan g‘isht qo‘yishingiz kerak."],
+  ["Some days you will feel tired, and that is completely normal.","Ba’zi kunlari charchaysiz va bu butunlay tabiiy."],
+  ["What matters is that you keep practicing.","Muhimi, mashq qilishni to‘xtatmasligingiz."],
+  ["Listen carefully, repeat out loud, and don't be afraid of mistakes.","Diqqat bilan tinglang, ovoz chiqarib takrorlang va xatodan qo‘rqmang."],
+  ["In a few months, you will be surprised by your progress.","Bir necha oydan keyin yutuqlaringizdan hayron qolasiz."]]}
+].map(l=>({...l,cues:l.cues.map(c=>({text:c[0],tr:c[1]}))}));
+const ST=[
+{id:'a1',title:'The Lion and the Mouse',level:'A1',v:[["lion","sher"],["mouse","sichqon"],["angry","g‘azabli"],["net","to‘r"],["hunter","ovchi"],["teeth","tishlar"]],c:[
+["A lion was sleeping in the forest.","Sher o'rmonda uxlab yotardi."],
+["A little mouse ran over his nose.","Kichkina sichqon uning burni ustidan yugurib o'tdi."],
+["The lion woke up and was very angry.","Sher uyg'ondi va juda g'azablandi."],
+["\"Please, don't eat me,\" said the mouse.","\"Iltimos, meni yema,\" dedi sichqon."],
+["\"One day I will help you.\"","\"Bir kuni men senga yordam beraman.\""],
+["The lion laughed and let him go.","Sher kulib, uni qo'yib yubordi."],
+["Later, hunters caught the lion in a net.","Keyinroq ovchilar sherni to'rga tushirdi."],
+["The mouse came and cut the net with his teeth.","Sichqon kelib, to'rni tishlari bilan kemirib kesdi."],
+["Even small friends can be big helpers.","Kichik do'stlar ham katta yordamchi bo'lishi mumkin."]]},
+{id:'a2',title:'The Boy Who Cried Wolf',level:'A1',v:[["sheep","qo‘y"],["wolf","bo‘ri"],["bored","zerikkan"],["shout","qichqirmoq"],["real","haqiqiy"],["liar","yolg‘onchi"]],c:[
+["A boy looked after sheep on a hill.","Bir bola tepalikda qo'ylarni boqardi."],
+["He was bored, so he shouted, \"Wolf! Wolf!\"","U zerikdi va \"Bo'ri! Bo'ri!\" deb qichqirdi."],
+["The people ran to help, but there was no wolf.","Odamlar yordamga yugurdi, lekin bo'ri yo'q edi."],
+["The boy laughed at them.","Bola ularning ustidan kuldi."],
+["He did it again the next day.","U ertasi kuni yana shunday qildi."],
+["Then a real wolf came.","Keyin haqiqiy bo'ri keldi."],
+["\"Help! Wolf!\" shouted the boy.","\"Yordam bering! Bo'ri!\" deb qichqirdi bola."],
+["But nobody came, because they thought he was lying.","Lekin hech kim kelmadi, chunki ular uni yolg'on gapiryapti deb o'ylashdi."],
+["Liars are not believed, even when they tell the truth.","Yolg'onchiga rost gapirganda ham ishonishmaydi."]]},
+{id:'a3',title:'The Ant and the Grasshopper',level:'A1',v:[["grasshopper","chigirtka"],["ant","chumoli"],["carry","ko‘tarib tashimoq"],["snowy","qorli"],["hungry","och"],["winter","qish"]],c:[
+["In summer, a grasshopper sang and played all day.","Yozda chigirtka kun bo'yi qo'shiq aytib o'ynadi."],
+["An ant worked hard and carried food home.","Chumoli qattiq mehnat qilib, uyiga oziq tashidi."],
+["\"Why do you work so much?\" asked the grasshopper.","\"Nega bunchalik ko'p ishlaysan?\" deb so'radi chigirtka."],
+["\"Winter is coming,\" said the ant.","\"Qish yaqinlashyapti,\" dedi chumoli."],
+["Winter came, and it was cold and snowy.","Qish keldi, havo sovuq va qorli edi."],
+["The grasshopper had no food and was very hungry.","Chigirtkada oziq yo'q edi va u juda och edi."],
+["He asked the ant for help.","U chumolidan yordam so'radi."],
+["The ant gave him some food, but said, \"Next summer, work first.\"","Chumoli unga oziq berdi, lekin dedi: \"Kelasi yozda avval ishla.\""]]},
+{id:'s1',title:'The Tortoise and the Hare',level:'A2',v:[["tortoise","toshbaqa"],["hare","quyon"],["race","poyga"],["ahead","oldinda"],["finish line","marra"],["steady","to‘xtovsiz, bir maromda"]],c:[
+["A hare laughed at a slow tortoise.","Quyon sekin toshbaqadan kuldi."],
+["\"You are so slow,\" said the hare. \"I can run much faster than you.\"","\"Sen juda sekinsan,\" dedi quyon. \"Men sendan ancha tez yugura olaman.\""],
+["\"Let's have a race,\" said the tortoise quietly.","\"Keling, poygalashamiz,\" dedi toshbaqa sekin ovozda."],
+["The animals gathered, and the race began.","Hayvonlar to'plandi va poyga boshlandi."],
+["The hare ran fast and was soon far ahead.","Quyon tez yugurdi va tez orada ancha oldinga o'tib ketdi."],
+["\"I have plenty of time,\" he thought, and lay down under a tree.","\"Vaqtim ko'p,\" deb o'yladi u va daraxt tagida yotib qoldi."],
+["The hare fell asleep, but the tortoise kept walking, step by step.","Quyon uxlab qoldi, toshbaqa esa qadam-baqadam yurishda davom etdi."],
+["When the hare woke up, the tortoise was almost at the finish line.","Quyon uyg'onganda toshbaqa marraga deyarli yetib qolgan edi."],
+["He ran as fast as he could, but it was too late.","U borcha kuchi bilan yugurdi, lekin kech qolgan edi."],
+["Slow and steady wins the race.","Sekin, lekin to'xtamasdan yurgan g'alaba qozonadi."]]},
+{id:'s2',title:'The Fox and the Grapes',level:'A2',v:[["fox","tulki"],["grapes","uzum"],["vine","tok"],["reach","yetmoq, yetib olmoq"],["sour","nordon"],["probably","ehtimol"]],c:[
+["One hot summer day, a fox was very hungry and thirsty.","Bir issiq yoz kuni tulki juda och va chanqagan edi."],
+["He walked through a garden and saw some grapes.","U bog'dan o'tib ketayotib bir nechta uzumni ko'rdi."],
+["The grapes were big, purple, and high up on a vine.","Uzumlar katta, to'q binafsha rangda va tok shoxida baland osilgan edi."],
+["\"They look delicious,\" said the fox.","\"Ular juda mazali ko'rinadi,\" dedi tulki."],
+["He jumped, but he could not reach them.","U sakradi, lekin ularga yeta olmadi."],
+["He tried again and again, and each time he failed.","U qayta-qayta urinib ko'rdi, har safar esa uddalay olmadi."],
+["At last, he was tired and walked away.","Oxiri u charchadi va ketib qoldi."],
+["\"Those grapes are probably sour anyway,\" he said.","\"Baribir bu uzumlar nordon bo'lsa kerak,\" dedi u."],
+["It is easy to say something is bad when you cannot have it.","Qo'lingiz yetmaydigan narsani yomon deyish oson."]]},
+{id:'s3',title:'The Town Mouse and the Country Mouse',level:'A2',v:[["invite","taklif qilmoq"],["serve","taom tortmoq"],["cheese","pishloq"],["suddenly","to‘satdan"],["hide","berkinmoq"],["prefer","afzal ko‘rmoq"],["peaceful","tinch"]],c:[
+["A country mouse invited his friend from the city for dinner.","Qishloq sichqonchasi shahardagi do'stini kechki ovqatga taklif qildi."],
+["He served simple food: bread, cheese, and some nuts.","U oddiy ovqat tortdi: non, pishloq va yong'oq."],
+["The town mouse said, \"This is boring. Come to my home in the city.\"","Shahar sichqonchasi dedi: \"Bu zerikarli. Shahardagi uyimga yur.\""],
+["The city house was big, and the table was full of delicious food.","Shahardagi uy katta, dasturxon esa mazali taomlarga to'la edi."],
+["They began to eat happily.","Ular xursand bo'lib ovqatlana boshlashdi."],
+["Suddenly, the door opened, and a big cat came in.","To'satdan eshik ochildi va ichkariga katta mushuk kirdi."],
+["The mice ran away and hid in a small hole, shaking with fear.","Sichqonlar qochib, kichik tuynukka berkindi va qo'rquvdan titrab turdi."],
+["\"I am going home,\" said the country mouse.","\"Men uyga ketaman,\" dedi qishloq sichqonchasi."],
+["\"I prefer simple food and a peaceful life to rich food and fear.\"","\"Men boy taom va qo'rquvdan ko'ra, oddiy ovqat va tinch hayotni afzal ko'raman.\""]]},
+{id:'s4',title:'The Gift of the Magi',level:'B1',v:[["poor","kambag‘al"],["possession","mulk, boylik"],["chain","zanjir"],["stare","tikilib qolmoq"],["comb","taroq"],["useless","foydasiz"]],c:[
+["Della and Jim were a young couple, and they were very poor.","Della va Jim yosh er-xotin edi va ular juda kambag'al edilar."],
+["Christmas was coming, but Della had only one dollar and eighty-seven cents.","Rojdestvo yaqinlashib kelardi, Dellaning esa bor-yo'g'i bir dollar sakson yetti sentigina bor edi."],
+["She wanted to buy Jim a special present, because she loved him very much.","U Jimga alohida sovg'a olmoqchi edi, chunki uni juda yaxshi ko'rardi."],
+["Her most beautiful possession was her long, shiny hair.","Uning eng chiroyli boyligi uzun va yaltiroq sochlari edi."],
+["She decided to sell it and bought a golden chain for Jim's watch.","U sochini sotishga qaror qildi va Jimning soati uchun oltin zanjir sotib oldi."],
+["That evening, Jim came home and stared at her short hair without saying a word.","O'sha kuni kechqurun Jim uyga keldi va hech narsa demay uning kalta sochiga tikilib qoldi."],
+["Then he gave her a package, and inside were beautiful combs for her hair.","So'ng u unga o'ram uzatdi va ichida sochi uchun chiroyli taroqlar bor edi."],
+["But Jim had sold his watch to buy them.","Ammo Jim ularni sotib olish uchun soatini sotgan edi."],
+["They laughed and hugged each other.","Ular kulib, bir-birini quchoqlashdi."],
+["Their gifts were now useless, but their love was the greatest gift of all.","Sovg'alari endi foydasiz bo'lib qoldi, lekin ularning sevgisi eng katta sovg'a edi."]]},
+{id:'s5',title:'The Happy Prince',level:'B1',v:[["statue","haykal"],["sapphire","safir (ko‘k yoqut)"],["ruby","la’l, yoqut"],["swallow","qaldirg‘och"],["sword","qilich"],["kindness","mehr-oqibat"]],c:[
+["High above the city stood a golden statue of the Happy Prince.","Shahar ustida Baxtli Shahzodaning oltin haykali turardi."],
+["His eyes were bright blue sapphires, and a red ruby shone on his sword.","Uning ko'zlari yorqin ko'k safir, qilichida esa qizil la'l yarqirab turardi."],
+["One night, a little swallow stopped to rest at his feet.","Bir kecha kichkina qaldirg'och uning oyoqlari ostida dam olish uchun to'xtadi."],
+["Drops of water fell on him, and he saw that the statue was crying.","Unga suv tomchilari tushdi va u haykal yig'layotganini ko'rdi."],
+["\"I can see all the sadness in my city,\" said the Prince.","\"Men shahrimdagi barcha qayg'uni ko'ryapman,\" dedi Shahzoda."],
+["\"Please take the ruby from my sword and give it to a poor mother.\"","\"Iltimos, qilichimdagi la'lni olib, kambag'al onaga bering.\""],
+["The swallow stayed and helped him, again and again.","Qaldirg'och qoldi va unga qayta-qayta yordam berdi."],
+["Winter came, and the little bird was too cold to fly away.","Qish keldi va kichkina qush uchib ketolmaydigan darajada sovqotdi."],
+["Both friends were gone by morning, but they had given everything they had.","Ertalabga kelib ikkala do'st ham yo'q bo'lib ketdi, lekin ular bor narsasini berib bo'lgan edi."],
+["Kindness is the most beautiful treasure in the world.","Mehr-oqibat dunyodagi eng go'zal xazinadir."]]},
+{id:'s6',title:'The Ugly Duckling',level:'B1',v:[["ugly","xunuk"],["lonely","yolg‘iz, kimsasiz"],["frozen","muzlagan"],["reflection","aks"],["swan","oqqush"],["different","boshqacha"]],c:[
+["A mother duck had six eggs, and one of them was very big.","Ona o'rdakning oltita tuxumi bor edi va ulardan biri juda katta edi."],
+["When it opened, the little bird was grey and looked different from the others.","U ochilganda kichkina qush kulrang va boshqalardan farq qilar edi."],
+["Everyone laughed at him and called him ugly.","Hamma uning ustidan kulib, uni xunuk deb atadi."],
+["Sad and lonely, he ran away from the farm.","Xafa va yolg'iz holda u fermadan qochib ketdi."],
+["He spent a long, cold winter alone by a frozen lake.","U uzoq va sovuq qishni muzlagan ko'l bo'yida yolg'iz o'tkazdi."],
+["In spring, he saw beautiful white birds swimming on the water.","Bahorda u suvda suzayotgan go'zal oq qushlarni ko'rdi."],
+["He bent his head, ready for them to attack him.","U ular hujum qilishiga tayyor holda boshini egdi."],
+["But in the water, he saw his reflection: he was a swan!","Lekin suvda o'z aksini ko'rdi: u oqqush edi!"],
+["Now he understood that he had never been ugly, only different.","Endi u hech qachon xunuk bo'lmaganini, faqat boshqacha ekanini tushundi."]]},
+{id:'b1',title:'The Selfish Giant',level:'B2',v:[["furious","g‘azabdan qizarib ketgan"],["growl","irillamoq"],["selfish","xudbin"],["realise","anglab yetmoq"],["knock down","buzib tashlamoq"],["birdsong","qushlar sayrashi"]],c:[
+["Every afternoon, the children played in the giant's beautiful garden.","Har kuni tushdan keyin bolalar devning go'zal bog'ida o'ynardi."],
+["When the giant returned from a long visit, he was furious to see them.","Dev uzoq safardan qaytib, ularni ko'rganda g'azabdan qizarib ketdi."],
+["\"This is my garden,\" he growled, and built a high wall around it.","\"Bu mening bog'im,\" deb irilladi u va atrofiga baland devor qurdi."],
+["After that, spring refused to visit the garden, and it stayed cold and grey.","Shundan keyin bahor bog'ga kelishni istamadi va u sovuq, kulrang bo'lib qoldi."],
+["One morning, the giant heard lovely birdsong and found children playing through a hole in the wall.","Bir kuni ertalab dev ajoyib qush sayrashini eshitdi va devordagi teshikdan bolalar o'ynayotganini ko'rdi."],
+["Suddenly he realised how selfish he had been.","To'satdan u qanchalik xudbin bo'lganini angladi."],
+["He knocked down the wall, and spring returned at once.","U devorni buzib tashladi va bahor darhol qaytib keldi."],
+["For many years, he watched the children play, and he was happier than ever.","Ko'p yillar davomida u bolalarning o'yinini kuzatdi va avvalgidan ham xursand edi."]]},
+{id:'b2',title:'Alice and the Rabbit Hole',level:'B2',v:[["sleepy","mudragan"],["mutter","g‘o‘ldiramoq"],["curious","qiziquvchan"],["pile","uyum"],["label","yorliq; yozib qo‘ymoq"],["shrink","kichrayib bormoq"]],c:[
+["Alice was sitting by the river, feeling bored and sleepy.","Alisa daryo bo'yida zerikib va mudrab o'tirardi."],
+["Suddenly, a White Rabbit in a waistcoat ran past her, muttering, \"I'm late!\"","To'satdan jilet kiygan Oq Quyon \"Kech qoldim!\" deb g'o'ldirab, yonidan yugurib o'tdi."],
+["Curious, she followed him and jumped down a deep rabbit hole.","Qiziqib, u uning ortidan ergashdi va chuqur quyon inidan pastga sakradi."],
+["She fell for what seemed like ages, passing shelves and strange pictures.","U asrlardek tuyulgan vaqt davomida, tokchalar va g'alati rasmlar yonidan o'tib tushdi."],
+["At last, she landed softly on a pile of leaves.","Nihoyat, u barglar uyumiga yumshoq tushdi."],
+["In front of her was a tiny door, too small for her to enter.","Uning oldida kichkina eshik bor edi, unga kirish uchun juda kichik."],
+["On a table, she found a bottle labelled \"DRINK ME\".","Stolda u \"MENI ICH\" deb yozilgan shishani topdi."],
+["She drank it, and to her surprise, she began to shrink.","U uni ichdi va hayratlanarlisi, kichrayib borishni boshladi."]]},
+{id:'b3',title:'Mowgli and the Wolves',level:'B2',v:[["raise","tarbiyalamoq"],["panther","pantera"],["fierce","shafqatsiz, yovvoyi"],["protect","himoya qilmoq"],["danger","xavf"],["branch","shox"]],c:[
+["A baby boy was lost in the Indian jungle.","Hindiston o'rmonida chaqaloq yo'qolib qoldi."],
+["A family of wolves found him and raised him as their own.","Bo'rilar oilasi uni topib, o'z bolasidek tarbiyaladi."],
+["They named him Mowgli, which means \"little frog\".","Ular unga Mogli deb nom qo'ydi, bu \"kichik qurbaqa\" degan ma'noni bildiradi."],
+["Bagheera the panther and Baloo the bear taught him the laws of the jungle.","Pantera Bagira va ayiq Balu unga o'rmon qonunlarini o'rgatdi."],
+["But Shere Khan, the fierce tiger, wanted to hunt the boy.","Lekin shafqatsiz yo'lbars Sherxon bolani ovlamoqchi edi."],
+["The wolves protected Mowgli, but he knew he was putting them in danger.","Bo'rilar Moglini himoya qildi, lekin u ularni xavf ostiga qo'yayotganini bilar edi."],
+["So he brought fire from the village, the one thing every animal fears.","Shunda u qishloqdan olov olib keldi: bu har bir hayvon qo'rqadigan yagona narsa."],
+["With a burning branch in his hand, he drove Shere Khan away.","Qo'lidagi yonayotgan shox bilan u Sherxonni haydab yubordi."]]},
+{id:'c1',title:'The Necklace',level:'C1',v:[["luxury","hashamat"],["borrow","qarzga olmoq"],["dazzling","ko‘zni qamashtiruvchi"],["identical","bir xil"],["gruelling","juda og‘ir, charchatuvchi"],["imitation","taqlid, soxta nusxa"]],c:[
+["Mathilde was a pretty woman who felt she had been born for a life of luxury.","Matilda go'zal ayol edi va o'zini hashamatli hayot uchun tug'ilgandek his qilardi."],
+["Her husband, a modest clerk, proudly brought her an invitation to a grand ball.","Uning kamtarin mulozim eri g'urur bilan unga katta balga taklifnoma olib keldi."],
+["She borrowed a dazzling diamond necklace from a wealthy friend to wear that night.","U o'sha kecha taqish uchun boy dugonasidan ko'zni qamashtiruvchi olmos marjon qarzga oldi."],
+["She was the sensation of the evening, but on the way home, she discovered that the necklace was gone.","U kechaning yulduziga aylandi, ammo uyga qaytayotib marjon yo'qolganini bilib qoldi."],
+["Terrified, they bought an identical one, borrowing heavily to pay for it.","Dahshatga tushib, ular xuddi shunday marjon sotib oldi va buning uchun katta qarz ko'tardi."],
+["For ten gruelling years, they worked relentlessly to repay the debt.","Ular o'n yil davomida qarzni to'lash uchun toqatsiz mehnat qildilar."],
+["When she finally told her friend the truth, her friend was stunned.","Nihoyat dugonasiga haqiqatni aytganda, dugonasi hayratdan karaxt bo'lib qoldi."],
+["\"My necklace was only an imitation,\" she said, \"worth almost nothing.\"","\"Mening marjonim shunchaki taqlid edi,\" dedi u, \"deyarli hech narsaga arzimasdi.\""]]},
+{id:'c2',title:'King Midas',level:'C1',v:[["grant","ato etmoq, bajo keltirmoq"],["eagerly","ishtiyoq bilan"],["gleam","yaltirab turmoq"],["lump","bo‘lak, parcha"],["desperate","umidsiz"],["curse","la’nat"]],c:[
+["King Midas loved gold more than anything in the world.","Shoh Midas dunyodagi hamma narsadan ko'ra oltinni ko'proq yaxshi ko'rardi."],
+["One day, a god offered to grant him a single wish.","Bir kuni xudo unga bitta tilagini bajarishni taklif qildi."],
+["\"Let everything I touch turn to gold,\" he said eagerly.","\"Men tegingan hamma narsa oltinga aylansin,\" dedi u ishtiyoq bilan."],
+["At first, he was overjoyed as his furniture and garden gleamed with gold.","Avvaliga u xursand edi, chunki mebeli va bog'i oltindek yaltirardi."],
+["But when he sat down to eat, the bread hardened into a golden lump in his mouth.","Lekin ovqatlanishga o'tirganda non og'zida oltin bo'lakka aylanib qotib qoldi."],
+["Horrified, he embraced his beloved daughter, and she, too, became a golden statue.","Dahshatga tushib, u sevimli qizini quchoqladi va u ham oltin haykalga aylandi."],
+["Desperate, he begged the god to take back his gift.","Umidsizlikda u xudodan sovg'asini qaytarib olishni yolvordi."],
+["The god forgave him and lifted the curse, and Midas never wished for gold again.","Xudo uni kechirib, la'natni olib tashladi va Midas boshqa hech qachon oltin tilamadi."],
+["Wealth means nothing without the people we love.","Biz sevgan insonlarsiz boylikning hech qanday ma'nosi yo'q."]]},
+{id:'c3',title:"The Emperor's New Clothes",level:'C1',v:[["swindler","firibgar"],["weave","to‘qimoq"],["fabric","mato"],["pretend","o‘zini ko‘rsatmoq, bilmagandek tutmoq"],["admire","qoyil qolmoq"],["parade","yurish qilmoq, namoyish qilib yurmoq"]],c:[
+["Many years ago, there lived an emperor who cared about nothing except his clothes.","Ko'p yillar avval bir imperator yashagan, u kiyimdan boshqa hech narsaga e'tibor bermasdi."],
+["One day, two swindlers arrived, claiming they could weave a magnificent cloth.","Bir kuni ikki firibgar kelib, ajoyib mato to'qiy olishlarini da'vo qildi."],
+["They said the fabric was invisible to anyone who was foolish or unfit for their position.","Ular bu mato ahmoq yoki lavozimiga loyiq bo'lmagan kishiga ko'rinmasligini aytdi."],
+["The emperor sent his ministers to inspect it, and, afraid of seeming foolish, each one praised the empty loom.","Imperator vazirlarini tekshirgani yubordi va ahmoq ko'rinishdan qo'rqqan har biri bo'sh dastgohni maqtadi."],
+["Eventually, the emperor himself saw nothing, but he, too, pretended to admire it.","Oxiri imperatorning o'zi ham hech narsa ko'rmadi, lekin u ham mato go'zalligiga qoyil qolgandek ko'rindi."],
+["He paraded through the streets in his \"new clothes\" while the crowd cheered nervously.","U \"yangi kiyimlari\" bilan ko'chalarda yurdi, olomon esa asabiy tarzda olqishladi."],
+["Then a small child cried out, \"But he isn't wearing anything!\"","Shunda kichkina bola qichqirdi: \"Lekin u hech narsa kiymagan-ku!\""],
+["The whole crowd began to laugh, yet the emperor walked on, pretending nothing had happened.","Butun olomon kula boshladi, ammo imperator hech narsa bo'lmagandek yurishda davom etdi."]]}
+];
+const STORIES=ST.map(s=>({id:s.id,title:s.title,level:s.level,src:'Hikoya',vocab:s.v.map(x=>({w:x[0],tr:x[1]})),cues:s.c.map(x=>({text:x[0],tr:x[1]}))}));
+const S={lessons:[...STORIES,...ls.get('jsh_lessons',[])],cur:null,idx:0,playing:false,rate:.75,pitch:1.25,loop:false,pauseAfter:false,tok:0,rec:{},heard:'',partial:'',listening:false,view:'practice'};
+let tts=null,dict=null;
+const el=$('#mediaEl');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+const n=()=>S.cur.cues.length,hasMedia=()=>!!(S.cur&&S.cur.url);
+/* ---- parsing ---- */
+function toSec(s){s=s.trim().replace(',','.');const p=s.split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}
+function parseSubs(txt){const out=[];txt.replace(/\r/g,'').replace(/^﻿/,'').split(/\n\s*\n/).forEach(b=>{const L=b.split('\n').filter(x=>x.trim());const k=L.findIndex(l=>l.includes('-->'));if(k<0)return;const m=L[k].split('-->');out.push({start:toSec(m[0]),end:toSec(m[1].trim().split(/\s/)[0]),text:L.slice(k+1).join(' ').replace(/<[^>]+>/g,'').trim()})});return out.filter(c=>c.text)}
+/* ---- ovoz (TTS) ---- */
+function pickVoice(){try{const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))}catch(e){}}
+function speakText(text,cb){const tk=++S.tok;const done=()=>{if(tk===S.tok&&cb)cb()};
+ let hasSS=false;try{hasSS=!!(window.speechSynthesis&&speechSynthesis.getVoices().length)}catch(e){}
+ if(hasSS){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=S.rate;u.pitch=S.pitch;const v=pickVoice();if(v)u.voice=v;u.onend=done;u.onerror=()=>{};speechSynthesis.speak(u);return}catch(e){}}
+ if(tts){tts.speak(text,{language:'en',voice:'airy',rate:Math.max(.7,Math.min(1.5,S.rate))}).then(done).catch(()=>{if(tk===S.tok){S.playing=false;ui()}});return}
+ toast('Bu brauzerda ovoz yo‘q. Audio fayl yuklang.');S.playing=false;ui()}
+function stopSpeak(){S.tok++;try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+/* ---- pleer ---- */
+function playTTS(i){S.idx=i;active();speakText(S.cur.cues[i].text,()=>{if(!S.playing)return;if(S.loop)return playTTS(S.idx);if(S.pauseAfter){S.playing=false;ui();return}if(S.idx<n()-1)playTTS(S.idx+1);else{S.playing=false;ui()}})}
+function tick(){if(!S.playing||!hasMedia())return;const t=el.currentTime,c=S.cur.cues,cu=c[S.idx];
+ if(S.loop&&t>=cu.end-.04)el.currentTime=cu.start+.01;
+ else if(S.pauseAfter&&t>=cu.end-.04){el.pause();S.playing=false;ui();return}
+ else{const j=c.findIndex(x=>t>=x.start&&t<x.end);if(j>=0&&j!==S.idx){S.idx=j;active()}}
+ if(el.ended){S.playing=false;ui();return}requestAnimationFrame(tick)}
+function play(){if(!S.cur)return;S.playing=true;
+ if(hasMedia()){const cu=S.cur.cues[S.idx];if(S.pauseAfter&&el.currentTime>=cu.end-.1&&S.idx<n()-1){S.idx++;active();el.currentTime=S.cur.cues[S.idx].start+.01}else if(el.currentTime<cu.start||el.currentTime>=cu.end)el.currentTime=cu.start+.01;el.playbackRate=S.rate;el.play().catch(()=>{S.playing=false;ui()});requestAnimationFrame(tick)}
+ else playTTS(S.idx);ui()}
+function pause(){S.playing=false;if(hasMedia())el.pause();else stopSpeak();ui()}
+function go(i,auto){if(!S.cur)return;i=Math.max(0,Math.min(n()-1,i));S.idx=i;if(hasMedia())el.currentTime=S.cur.cues[i].start+.01;active();
+ if(auto){if(S.playing&&hasMedia()){el.play().catch(()=>{});requestAnimationFrame(tick);ui()}else{S.playing=false;play()}}else if(S.playing&&!hasMedia())playTTS(i)}
+const step=d=>go(S.idx+d,S.playing||S.pauseAfter);
+function setRate(r){S.rate=r;if(hasMedia())el.playbackRate=r;else if(S.playing)playTTS(S.idx);speedsUI()}
+/* ---- chizish ---- */
+const IC={play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'};
+function ui(){$('#icPlay').innerHTML=S.playing?IC.pause:IC.play;$('#bLoop').classList.toggle('on',S.loop);$('#mediaBox').classList.toggle('playing',S.playing);
+ $('#bDict').textContent=S.listening?'Tinglayapman... (to‘xtatish)':'Gapirib tekshirish';$('#bDict').classList.toggle('rec',S.listening);$('#bDict').hidden=!dict;
+ const has=!!(S.cur&&S.rec[S.cur.id+':'+S.idx]);$('#bMine').hidden=!has;$('#bCmp').hidden=!has}
+function pitchUI(){const b=$('#pitches');b.innerHTML='';const l=document.createElement('span');l.className='tag';l.textContent='Ovoz balandligi';b.append(l);[[1,'Oddiy'],[1.25,'Baland'],[1.5,'Juda baland']].forEach(([v,t])=>{const c=document.createElement('button');c.className='chip'+(S.pitch===v?' on':'');c.textContent=t;c.onclick=()=>{S.pitch=v;pitchUI();if(S.playing&&!hasMedia())playTTS(S.idx)};b.append(c)})}
+function speedsUI(){const b=$('#speeds');b.innerHTML='';[.5,.75,1,1.25,1.5].forEach(r=>{const c=document.createElement('button');c.className='chip'+(S.rate===r?' on':'');c.textContent=r+'x';c.onclick=()=>setRate(r);b.appendChild(c)})}
+function renderList(){const L=$('#list');L.innerHTML='';L.classList.toggle('hide-tr',!$('#swTr').checked);
+ S.cur.cues.forEach((c,i)=>{const d=document.createElement('div');d.className='item';d.dataset.i=i;
+  const num=document.createElement('div');num.className='n';num.textContent=i+1;
+  const t=document.createElement('div');const tx=document.createElement('span');tx.className='t';
+  c.text.split(/(\s+)/).forEach(w=>{if(/^\s+$/.test(w)||!w){tx.append(w);return}const s=document.createElement('span');s.className='w';s.textContent=w;s.onclick=e=>{e.stopPropagation();saveWord(w,c.text)};tx.append(s)});
+  t.append(tx);if(c.tr){const tr=document.createElement('span');tr.className='tr';tr.textContent=c.tr;t.append(tr)}
+  const g=document.createElement('button');g.className='go';g.setAttribute('aria-label',(i+1)+'-gapni eshitish');g.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';g.onclick=e=>{e.stopPropagation();go(i,true)};
+  d.append(num,t,g);d.onclick=()=>go(i,S.playing);L.append(d)});active()}
+function active(){$$('.item').forEach(e=>e.classList.toggle('active',+e.dataset.i===S.idx));const c=S.cur.cues[S.idx];
+ $('#bigText').textContent=c.text;$('#bigTr').textContent=$('#swTr').checked?(c.tr||''):'';$('#cnt').textContent=(S.idx+1)+' / '+n();
+ const a=$(`.item[data-i="${S.idx}"]`);if(a&&S.view==='practice')a.scrollIntoView({block:'nearest',behavior:'smooth'});S.heard='';S.partial='';heard();ui()}
+function showIntro(){const l=S.cur,b=$('#intro');if(!l||!l.vocab||!l.vocab.length){b.classList.remove('on');return}
+ pause();b.innerHTML='';const w=document.createElement('div');w.className='in';
+ const hd=document.createElement('div');hd.className='hd';const lv=document.createElement('span');lv.className='lvl';lv.textContent=l.level;const tt=document.createElement('span');tt.textContent='Yangi so‘zlar';hd.append(lv,tt);
+ const h2=document.createElement('h2');h2.textContent=l.title;const g=document.createElement('div');g.className='wgrid';
+ l.vocab.forEach(x=>{const c=document.createElement('div');c.className='wcard';const d=document.createElement('div');const bb=document.createElement('b');bb.textContent=x.w;const sp=document.createElement('span');sp.textContent=x.tr;d.append(bb,sp);
+  const sb=document.createElement('button');sb.className='go';sb.setAttribute('aria-label',x.w+' ni eshitish');sb.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';sb.onclick=()=>speakText(x.w);
+  const ad=document.createElement('button');ad.className='mini';ad.textContent='Saqlash';ad.onclick=()=>saveWord(x.w,x.tr,true);c.append(d,sb,ad);g.append(c)});
+ const st=document.createElement('button');st.className='startbtn';st.textContent='Hikoyani boshlash';st.onclick=()=>{stopSpeak();b.classList.remove('on')};
+ w.append(hd,h2,g,st);b.append(w);b.classList.add('on');b.scrollTop=0}
+function openLesson(id){const l=S.lessons.find(x=>x.id===id);if(!l)return;if(S.cur)pause();S.cur=l;S.idx=0;S.playing=false;
+ if(l.url){el.src=l.url;el.load()}else{el.removeAttribute('src');el.load()}
+ $('#mediaBox').classList.toggle('hasVideo',!!l.video);$('#lvl').textContent=l.level;$('#ltitle').textContent=l.title;renderList();view('practice');showIntro()}
+function view(v){S.view=v;if(v!=='practice')$('#intro').classList.remove('on');$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(v==='lessons')cards();if(v==='vocab')vocab()}
+function cards(){const c=$('#cards');c.innerHTML='';S.lessons.forEach(l=>{const d=document.createElement('div');d.className='card';
+ const h=document.createElement('h3');h.textContent=l.title;const tg=document.createElement('div');tg.className='tag';tg.textContent=l.level+' · '+l.cues.length+' gap · '+(l.url?'audio/video':'ovozli o‘qituvchi')+(l.src?' · '+l.src:'');
+ const r=document.createElement('div');r.className='row';r.style.justifyContent='flex-start';const o=document.createElement('button');o.className='btn';o.textContent='Mashq qilish';o.onclick=()=>openLesson(l.id);r.append(o);
+ if(!l.src){const x=document.createElement('button');x.className='btn ghost';x.textContent='O‘chirish';x.onclick=()=>{S.lessons=S.lessons.filter(q=>q!==l);saveLessons();if(S.cur===l)openLesson(STORIES[0].id);cards()};r.append(x)}
+ d.append(h,tg,r);c.append(d)})}
+/* ---- lug'at va statistika ---- */
+const day=()=>new Date().toISOString().slice(0,10);
+function logPractice(){const L=ls.get('jsh_log',{});L[day()]=(L[day()]||0)+1;ls.set('jsh_log',L)}
+function streak(){const L=ls.get('jsh_log',{});let s=0,d=new Date();while(L[d.toISOString().slice(0,10)]){s++;d.setDate(d.getDate()-1)}return s}
+function saveWord(w,ctx,raw){w=raw?w.toLowerCase():w.replace(/[^A-Za-z'’-]/g,'').toLowerCase();if(!w)return;const V=ls.get('jsh_vocab',[]);if(!V.find(x=>x.w===w)){V.unshift({w,ctx});ls.set('jsh_vocab',V)}toast('“'+w+'” lug‘atga saqlandi')}
+function vocab(){const L=ls.get('jsh_log',{}),V=ls.get('jsh_vocab',[]);const st=$('#stats');st.innerHTML='';
+ [['Bugun',L[day()]||0,'mashq'],['Ketma-ket',streak(),'kun'],['Lug‘at',V.length,'so‘z']].forEach(([a,b,c])=>{const d=document.createElement('div');d.className='stat';const x=document.createElement('b');x.textContent=b;const y=document.createElement('span');y.textContent=a+', '+c;d.append(x,y);st.append(d)});
+ const v=$('#vlist');v.innerHTML='';if(!V.length){const p=document.createElement('p');p.className='tag';p.textContent='Mashq paytida so‘zga bossangiz, shu yerga saqlanadi.';v.append(p)}
+ V.forEach((x,i)=>{const r=document.createElement('div');r.className='vrow';const d=document.createElement('div');const b=document.createElement('b');b.textContent=x.w;const s=document.createElement('small');s.textContent=x.ctx;d.append(b,s);
+  const sp=document.createElement('button');sp.className='mini';sp.textContent='Tinglash';sp.onclick=()=>speakText(x.w);const del=document.createElement('button');del.className='mini';del.textContent='O‘chirish';del.onclick=()=>{V.splice(i,1);ls.set('jsh_vocab',V);vocab()};r.append(d,sp,del);v.append(r)})}
+/* ---- talaffuz tekshiruvi ---- */
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9'’\s-]/g,'').split(/\s+/).filter(Boolean);
+function score(){const tgt=S.cur.cues[S.idx].text.split(/\s+/),said=norm(S.heard);const T=tgt.map(w=>norm(w)[0]||'');const ok=T.map(()=>false);let j=0;
+ T.forEach((w,i)=>{const k=said.indexOf(w,j);if(w&&k>=0){ok[i]=true;j=k+1}});const pct=Math.round(100*ok.filter(Boolean).length/T.filter(Boolean).length);return{tgt,ok,pct}}
+function heard(){const h=$('#heard');h.innerHTML='';$('#score').textContent='';const txt=(S.heard+' '+S.partial).trim();if(!txt&&!S.listening)return;
+ if(S.listening&&!S.heard){h.textContent=S.partial||'Gapni o‘qing...';return}
+ const r=score();r.tgt.forEach((w,i)=>{const s=document.createElement('span');s.className=r.ok[i]?'ok':'no';s.textContent=w;h.append(s)});$('#score').textContent=r.pct+'%'}
+async function toggleDict(){if(!dict)return toast('Bu ko‘rinishda ovoz tanish yo‘q. “Ovoz yozish” tugmasidan foydalaning.');
+ if(S.listening){await dict.stop();return}pause();S.heard='';S.partial='';heard();try{await dict.start()}catch(e){toast(e&&e.code==='not_granted'?'Mikrofon ruxsati berilmadi.':'Tinglashni boshlab bo‘lmadi.')}}
+/* ---- ovoz fayli ---- */
+$('#fRec').onchange=e=>{const f=e.target.files[0];if(!f)return;S.rec[S.cur.id+':'+S.idx]=URL.createObjectURL(f);logPractice();toast('Ovoz saqlandi');ui();e.target.value=''};
+function playMine(cb){const a=new Audio(S.rec[S.cur.id+':'+S.idx]);a.onended=()=>cb&&cb();a.play().catch(()=>toast('Ovozni ochib bo‘lmadi'))}
+function playOrig(cb){pause();if(hasMedia()){const c=S.cur.cues[S.idx];el.currentTime=c.start+.01;el.playbackRate=S.rate;el.play().catch(()=>{});const iv=setInterval(()=>{if(el.currentTime>=c.end-.04||el.paused){clearInterval(iv);el.pause();cb&&cb()}},40)}else speakText(S.cur.cues[S.idx].text,cb)}
+$('#bMine').onclick=()=>playMine();$('#bCmp').onclick=()=>playOrig(()=>playMine());$('#bDict').onclick=toggleDict;
+/* ---- yangi dars ---- */
+const dlg=$('#dlg');
+$('#btnNew').onclick=()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};$('#nCancel').onclick=()=>dlg.close();
+$('#fNew').onsubmit=async e=>{e.preventDefault();const title=$('#nTitle').value.trim()||'Yangi dars',level=$('#nLevel').value;
+ const lines=$('#nText').value.split('\n').map(x=>x.trim()).filter(Boolean),trs=$('#nTr').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const mf=$('#nMedia').files[0],sf=$('#nSubs').files[0];let cues=[];
+ if(sf){const t=await sf.text();cues=/-->/.test(t)?parseSubs(t):t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({text:x,start:0,end:0}))}else cues=lines.map(x=>({text:x}));
+ if(!cues.length){toast('Matn yoki subtitr kiriting.');return}
+ if(mf&&!cues.every(c=>c.end>c.start)){toast('Media uchun vaqtlar kerak: .srt yoki .vtt faylni yuklang.');return}
+ cues.forEach((c,i)=>{if(trs[i])c.tr=trs[i]});
+ const l={id:'u'+Date.now(),title,level,cues};
+ if(mf){l.url=URL.createObjectURL(mf);l.video=mf.type.startsWith('video')}
+ S.lessons.push(l);saveLessons();dlg.close();$('#fNew').reset();openLesson(l.id);toast(mf?'Dars qo‘shildi (fayl faqat shu seans uchun).':'Dars saqlandi.')};
+function saveLessons(){ls.set('jsh_lessons',S.lessons.filter(l=>!l.src&&!l.url).map(({id,title,level,cues})=>({id,title,level,cues})))}
+/* ---- boshqaruv ---- */
+$('#bWords').onclick=showIntro;$('#bPlay').onclick=()=>S.playing?pause():play();$('#bReplay').onclick=()=>go(S.idx,true);$('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);
+$('#bLoop').onclick=()=>{S.loop=!S.loop;ui()};$('#swList').onchange=e=>{document.body.classList.toggle('showlist',e.target.checked);if(e.target.checked)active()};$('#swPause').onchange=e=>{S.pauseAfter=e.target.checked};$('#swTr').onchange=()=>{$('#list').classList.toggle('hide-tr',!$('#swTr').checked);active()};
+$$('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
+function toggleClass(){const on=!document.body.classList.contains('cls');document.body.classList.toggle('cls',on);$('#btnClass').textContent=on?'Chiqish':'To‘liq ekran';
+ try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('To‘liq ekran bu yerda cheklangan. Kattalashtirilgan sinf rejimi yoqildi.'));else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('#btnClass').onclick=toggleClass;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('cls')){document.body.classList.remove('cls');$('#btnClass').textContent='To‘liq ekran'}});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open)return;const k=e.key.toLowerCase();
+ if(k===' '){e.preventDefault();S.playing?pause():play()}else if(k==='arrowright')step(1);else if(k==='arrowleft')step(-1);else if(k==='r')go(S.idx,true);else if(k==='l'){S.loop=!S.loop;ui()}else if(k==='f')toggleClass()});
+el.addEventListener('ended',()=>{S.playing=false;ui()});
+/* ---- ovoz tanish: Claude ichida capability, tashqarida brauzerning o'z SpeechRecognition ---- */
+function makeSR(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,cP,cF,cS;
+ return{onPartial:f=>{cP=f},onFinal:f=>{cF=f},onState:f=>{cS=f},
+  start(){return new Promise((res,rej)=>{r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;
+   r.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(part&&cP)cP({text:part});if(fin&&cF)cF({text:fin})};
+   r.onstart=()=>{cS&&cS({state:'listening'});res()};r.onend=()=>cS&&cS({state:'idle',reason:'stopped'});
+   r.onerror=e=>{rej({code:e.error==='not-allowed'?'not_granted':e.error});cS&&cS({state:'idle',reason:e.error})};
+   try{r.start()}catch(err){rej(err)}})},
+  async stop(){try{r&&r.stop()}catch(e){}}}}
+function wireDict(){if(!dict)return;dict.onPartial(({text})=>{S.partial=text;heard()});dict.onFinal(({text})=>{S.heard=(S.heard+' '+text).trim();S.partial='';heard()});dict.onState(({state})=>{const was=S.listening;S.listening=state==='listening';ui();if(was&&!S.listening){heard();if(S.heard)logPractice()}});ui()}
+(async()=>{try{if(window.claude&&claude.use){tts=await claude.use('tts');dict=await claude.use('dictation')}}catch(e){}
+ if(!dict)dict=makeSR();wireDict()})();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+speedsUI();pitchUI();openLesson(STORIES[0].id);
+})();
+</script>
+</body>
+</html>
